@@ -245,7 +245,7 @@ def save_analysis(item):
 
     supabase.table("risk_history").insert({
         "device_id": device_id,
-        "risk_percent": item["risk"],
+        "risk_percent": round(item["risk"], 2),
         "risk_level": item["category"],
         "details": {
             "time": item["time"],
