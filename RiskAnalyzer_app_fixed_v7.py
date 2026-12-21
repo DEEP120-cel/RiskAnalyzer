@@ -11,6 +11,10 @@ import streamlit as st
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
+import uuid
+from supabase import create_client
+from streamlit_cookies_controller import CookieController
+
 
 # -------------------- Настройки страницы --------------------
 
