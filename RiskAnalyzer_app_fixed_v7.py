@@ -24,6 +24,35 @@ st.set_page_config(
     layout="wide"
 )
 
+# -------------------- Подключение Supabase --------------------
+
+@st.cache_resource
+def get_supabase_client():
+    return create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_SECRET_KEY"]
+    )
+
+
+supabase = get_supabase_client()
+
+
+# -------------------- Автоматический ID браузера --------------------
+
+cookie_controller = CookieController()
+
+if "device_id" not in st.session_state:
+    saved_device_id = cookie_controller.get("risk_device_id")
+
+    if saved_device_id:
+        st.session_state.device_id = saved_device_id
+    else:
+        new_device_id = str(uuid.uuid4())
+        cookie_controller.set("risk_device_id", new_device_id)
+        st.session_state.device_id = new_device_id
+
+device_id = st.session_state.device_id
+
 st.markdown("""
 <style>
     .stApp {
