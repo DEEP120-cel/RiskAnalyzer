@@ -2,6 +2,7 @@ from datetime import datetime
 import html
 import sqlite3
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import altair as alt
@@ -450,7 +451,7 @@ if st.button("🔍 ПРОВЕСТИ АНАЛИЗ", type="primary", use_container
     category, icon = get_category(result)
 
     st.session_state.last_result = {
-        "time": datetime.now().strftime("%d.%m.%Y %H:%M:%S"),
+        "time": datetime.now(ZoneInfo("Europe/Moscow")).strftime("%d.%m.%Y %H:%M:%S"),
         "values": values,
         "risk": result,
         "category": category
