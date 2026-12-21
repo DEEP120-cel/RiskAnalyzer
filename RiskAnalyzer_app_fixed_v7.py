@@ -216,55 +216,50 @@ def init_database():
 
 
 def load_history():
-    """Загружает все сохранённые анализы из базы данных."""
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.row_factory = sqlite3.Row
-        records = connection.execute(
-            "SELECT * FROM analyses ORDER BY id"
-        ).fetchall()
+    """Загружает историю анализов текущего браузера."""
+    response = (
+        supabase.table("risk_history")
+        .select("*")
+        .eq("device_id", device_id)
+        .order("created_at", desc=True)
+        .execute()
+    )
 
     history = []
-    for record in records:
+
+    for record in response.data:
+        details = record.get("details") or {}
+
         history.append({
-            "time": record["analysis_time"],
-            "values": [
-                record["network"],
-                record["equipment"],
-                record["data_protection"],
-                record["failures"],
-                record["employees"]
-            ],
-            "risk": record["risk"],
-            "category": record["category"]
+            "time": details.get("time", record["created_at"]),
+            "values": details.get("values", []),
+            "risk": record["risk_percent"],
+            "category": record["risk_level"]
         })
+
     return history
 
 
 def save_analysis(item):
-    """Сохраняет один результат анализа."""
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.execute("""
-            INSERT INTO analyses (
-                analysis_time, network, equipment, data_protection,
-                failures, employees, risk, category
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            item["time"],
-            *item["values"],
-            item["risk"],
-            item["category"]
-        ))
-        connection.commit()
+    """Сохраняет результат анализа в Supabase."""
+
+    supabase.table("risk_history").insert({
+        "device_id": device_id,
+        "risk_percent": item["risk"],
+        "risk_level": item["category"],
+        "details": {
+            "time": item["time"],
+            "values": item["values"]
+        }
+    }).execute()
 
 
 def clear_saved_history():
-    """Удаляет все сохранённые результаты."""
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.execute("DELETE FROM analyses")
-        connection.commit()
+    """Удаляет историю только текущего браузера."""
 
-
-init_database()
+    supabase.table("risk_history").delete().eq(
+        "device_id", device_id
+    ).execute()
 
 
 # -------------------- Нечёткая модель --------------------
