@@ -5,3 +5,5 @@ scikit-fuzzy==0.5.0
 altair
 networkx
 scipy
+supabase
+streamlit-cookies-controller
