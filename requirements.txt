@@ -1,6 +1,7 @@
 streamlit
 numpy
 pandas
-scikit-fuzzy
+scikit-fuzzy==0.4.2
 altair
 networkx
+scipy
