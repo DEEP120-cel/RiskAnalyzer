@@ -1,4 +1,6 @@
 streamlit
 numpy
-scipy
+pandas
 scikit-fuzzy
+altair
+networkx
